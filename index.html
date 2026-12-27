@@ -840,6 +840,22 @@
       gap: 12px;
     }
 
+    .world-col, .code-col {
+      display: contents;
+    }
+
+    .board-card {
+      position: sticky;
+      top: var(--topbar-h, 100px);
+      z-index: 15;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .code-shell {
+      scroll-margin-top: calc(var(--topbar-h, 100px) + var(--board-h, 296px) + 8px);
+    }
+
     .code-shell, #codeInput {
       min-height: 185px;
       max-height: 260px;
@@ -2184,6 +2200,7 @@
     }
 
     setRunning(true, `Running 0/${steps.length}`);
+    ensureMobileCodeVisible();
     const baseDelay = state.speed === 2 ? 175 : 390;
     let sameSpotTip = null;
     let edgeWarning = null;
@@ -2273,6 +2290,31 @@
       showFeedback('info', edgeWarning);
     } else {
       showFeedback('info', 'Good run! Check the glowing outlines and try adjusting your code, or tap Show Hint.');
+    }
+  }
+
+  function syncStickyMetrics() {
+    const topbar = document.querySelector('.topbar');
+    const board = document.querySelector('.board-card');
+    if (topbar) {
+      document.documentElement.style.setProperty('--topbar-h', `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+    }
+    if (board) {
+      document.documentElement.style.setProperty('--board-h', `${Math.ceil(board.getBoundingClientRect().height)}px`);
+    }
+  }
+
+  function ensureMobileCodeVisible() {
+    if (window.innerWidth > 900) return;
+    syncStickyMetrics();
+    const shell = codeInput.closest('.code-shell');
+    const topbar = document.querySelector('.topbar');
+    const board = document.querySelector('.board-card');
+    if (!shell || !topbar || !board) return;
+    const safeTop = topbar.getBoundingClientRect().height + board.getBoundingClientRect().height + 8;
+    const r = shell.getBoundingClientRect();
+    if (r.top < safeTop || r.bottom > window.innerHeight) {
+      window.scrollTo({ top: Math.max(0, window.scrollY + r.top - safeTop), behavior: 'auto' });
     }
   }
 
@@ -2938,11 +2980,15 @@
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
   }
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    syncStickyMetrics();
+  });
 
   /* -------------------- Boot -------------------- */
   resizeCanvas();
   loadLevel(0);
+  syncStickyMetrics();
   requestAnimationFrame(render);
 })();
 </script>
