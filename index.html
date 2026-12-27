@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="description" content="Code City: a cozy offline game that teaches complete beginners the basics of coding in minutes.">
+<title>Code City — Learn to Code by Building</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232c7a5f'/%3E%3Cpath d='M7 15.5L16 8l9 7.5V24a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8.5z' fill='%23fffdf8'/%3E%3Crect x='13' y='17' width='6' height='9' rx='1' fill='%23e06d3b'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe4;
+    --bg-warm: #ebe3d3;
+    --surface: #fffdf8;
+    --surface-soft: #f8f3e8;
+    --border: #dfd5c2;
+    --border-strong: #c8bba2;
+    --text: #2e2920;
+    --text-soft: #635a4b;
+    --text-muted: #8b806e;
+    --accent: #2c7a5f;
+    --accent-hover: #23644d;
+    --accent-soft: #e3f2ec;
+    --warm: #e06d3b;
+    --warm-soft: #fdece3;
+    --gold: #d9971e;
+    --gold-soft: #fef4dc;
+    --sky: #2f80a8;
+    --sky-soft: #e3f2f8;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --code-bg: #fcfaf4;
+    --code-line: #e9f5ef;
+    --code-err: #fde8e6;
+    --shadow-sm: 0 2px 8px rgba(56, 44, 26, 0.06);
+    --shadow-md: 0 10px 28px rgba(56, 44, 26, 0.10);
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 9px;
+    --font-ui: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100%;
+    line-height: 1.45;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(255, 250, 236, 0.9), transparent 45%),
+      radial-gradient(circle at 88% 85%, rgba(226, 217, 198, 0.65), transparent 50%);
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px;
+    background: #fffdf8;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 0 #1d5440;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    display: block;
+  }
+
+  .level-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px;
+    margin-left: auto;
+    max-width: 100%;
+  }
+
+  .level-nav::-webkit-scrollbar { display: none; }
+
+  .lvl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    min-height: 34px;
+  }
+
+  .lvl-pill:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--text);
+  }
+
+  .lvl-pill:active { transform: scale(0.96); }
+
+  .lvl-pill.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fffdf8;
+  }
+
+  .lvl-pill.done:not(.active) {
+    background: var(--accent-soft);
+    border-color: #9ed0bc;
+    color: var(--accent);
+  }
+
+  .lvl-pill.free:not(.active) {
+    background: var(--gold-soft);
+    border-color: #ebd08c;
+    color: #8a5b08;
+  }
+
+  .lvl-dot {
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .icon-btn.muted { opacity: 0.55; }
+
+  /* Main workspace */
+  .workspace {
+    flex: 1;
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 16px 20px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.92fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .world-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Goal banner */
+  .goal-card {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .goal-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .goal-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .goal-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .goal-badge.free {
+    color: #8a5b08;
+    background: var(--gold-soft);
+  }
+
+  .goal-text {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .goal-concept {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-soft);
+  }
+
+  .goal-concept strong { color: var(--text); }
+
+  .goal-helpers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chip-btn:hover {
+    background: var(--bg-warm);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .chip-btn.active {
+    background: var(--gold-soft);
+    border-color: #e6c675;
+    color: #7c5106;
+  }
+
+  .helper-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    font-size: 0.84rem;
+    color: var(--text);
+    display: none;
+  }
+
+  .helper-box.open { display: block; }
+
+  .helper-box code {
+    font-family: var(--font-mono);
+    font-size: 0.81rem;
+    background: var(--surface);
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+
+  .helper-box pre {
+    margin: 6px 0 0;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    overflow-x: auto;
+    color: var(--text);
+  }
+
+  .helper-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+    display: block;
+  }
+
+  /* Canvas Board */
+  .board-card {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 7 / 5;
+    border-radius: 13px;
+    overflow: hidden;
+    background: #89be75;
+    box-shadow: inset 0 2px 10px rgba(45, 72, 34, 0.18), 0 0 0 3px #cfc0a3;
+    touch-action: manipulation;
+  }
+
+  #cityCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: default;
+  }
+
+  #cityCanvas.clickable { cursor: pointer; }
+
+  .board-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    padding: 0 2px;
+  }
+
+  .goal-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .stat-pill {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-soft);
+  }
+
+  .stat-pill.met {
+    background: var(--accent-soft);
+    border-color: #9ed0bc;
+    color: var(--accent);
+  }
+
+  .cursor-readout {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Feedback banner */
+  .feedback {
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    font-size: 0.89rem;
+    font-weight: 600;
+    border: 1.5px solid transparent;
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.4;
+  }
+
+  .feedback.show { display: flex; }
+
+  .feedback.error {
+    background: var(--danger-soft);
+    border-color: #ebb5af;
+    color: #8f261b;
+    animation: gentleShake 0.28s ease;
+  }
+
+  .feedback.info {
+    background: var(--sky-soft);
+    border-color: #a8d2e5;
+    color: #1c5774;
+  }
+
+  .feedback.success {
+    background: var(--accent-soft);
+    border-color: #8fcbb4;
+    color: #1b5741;
+  }
+
+  .feedback-body { flex: 1; }
+
+  .feedback-action {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #1d5440;
+  }
+
+  .feedback-action:hover { background: var(--accent-hover); }
+  .feedback-action:active { transform: translateY(1px); }
+
+  @keyframes gentleShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* Editor Column */
+  .code-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .editor-card {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .editor-label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .run-status {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .run-status.running { color: var(--accent); }
+
+  /* Code Editor with synchronized line numbers & highlights */
+  .code-shell {
+    position: relative;
+    display: flex;
+    background: var(--code-bg);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    min-height: 228px;
+    max-height: 360px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .code-shell:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(44, 122, 95, 0.14);
+  }
+
+  .gutter {
+    width: 38px;
+    flex-shrink: 0;
+    background: #f2ecdf;
+    border-right: 1px solid var(--border);
+    padding: 12px 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.65;
+    text-align: right;
+    color: var(--text-muted);
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .gutter-line {
+    padding-right: 8px;
+    height: calc(14px * 1.65);
+    transition: background 0.1s ease, color 0.1s ease;
+  }
+
+  .gutter-line.active {
+    background: #cfe9dd;
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .gutter-line.err {
+    background: #f8cfc9;
+    color: var(--danger);
+    font-weight: 800;
+  }
+
+  .editor-wrap {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .highlight-layer {
+    position: absolute;
+    inset: 0;
+    padding: 12px 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .hl-line {
+    height: calc(14px * 1.65);
+    width: 100%;
+    transition: background 0.1s ease;
+  }
+
+  .hl-line.active {
+    background: var(--code-line);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .hl-line.err {
+    background: var(--code-err);
+    box-shadow: inset 3px 0 0 var(--danger);
+  }
+
+  #codeInput {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 228px;
+    max-height: 360px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.65;
+    padding: 12px 12px;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
+    caret-color: var(--accent);
+  }
+
+  /* Vars monitor (shown during level 4, 5, free build or when vars exist) */
+  .vars-strip {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+
+  .vars-strip.show { display: flex; }
+
+  .var-chip {
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid #d7c79d;
+    color: #705110;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  /* Tap command buttons */
+  .tap-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tap-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .tap-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cmd-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    min-height: 36px;
+    transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .cmd-btn:hover {
+    background: var(--bg-warm);
+    border-color: var(--border-strong);
+  }
+
+  .cmd-btn:active { transform: scale(0.95); }
+
+  .cmd-btn.kind-build {
+    background: #eef6f0;
+    border-color: #b7d7c2;
+    color: #1f5c41;
+  }
+
+  .cmd-btn.kind-move {
+    background: #edf4f9;
+    border-color: #b8d3e6;
+    color: #205475;
+  }
+
+  .cmd-btn.kind-logic {
+    background: #fef5e2;
+    border-color: #ebd096;
+    color: #784f08;
+  }
+
+  /* Controls bar */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-run {
+    flex: 1;
+    min-width: 120px;
+    min-height: 44px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fffdf8;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #1b523e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-run:hover { background: var(--accent-hover); }
+  .btn-run:active { transform: translateY(1px); box-shadow: 0 2px 0 #1b523e; }
+
+  .btn-run.stop {
+    background: var(--warm);
+    box-shadow: 0 3px 0 #a94920;
+  }
+
+  .btn-run.stop:hover { background: #cc5c2c; }
+
+  .btn-sec {
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-sec:hover {
+    background: var(--surface-soft);
+    border-color: var(--border-strong);
+  }
+
+  .btn-sec:active { transform: scale(0.97); }
+
+  .btn-speed {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    min-width: 52px;
+    padding: 0 10px;
+  }
+
+  .quick-ref {
+    padding: 12px 14px;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+
+  .quick-ref summary {
+    cursor: pointer;
+    font-weight: 800;
+    color: var(--text);
+    user-select: none;
+  }
+
+  .ref-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 6px 12px;
+    margin-top: 9px;
+  }
+
+  .ref-item code {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface-soft);
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .topbar {
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .level-nav {
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .top-actions { margin-left: auto; }
+
+    .workspace {
+      grid-template-columns: 1fr;
+      padding: 12px 12px 24px;
+      gap: 12px;
+    }
+
+    .code-shell, #codeInput {
+      min-height: 185px;
+      max-height: 260px;
+    }
+
+    .cmd-btn {
+      min-height: 40px;
+      padding: 8px 11px;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4 11.5L12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-7.5z" fill="#fffdf8"/>
+          <rect x="9.5" y="13" width="5" height="7.5" rx="1" fill="#e06d3b"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Code City</h1>
+        <span class="brand-sub">Build a town with code</span>
+      </div>
+    </div>
+
+    <nav class="level-nav" id="levelNav" aria-label="Levels"></nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="world-col" aria-label="City grid and goal">
+      <article class="panel goal-card">
+        <div class="goal-top">
+          <div>
+            <h2 class="goal-title" id="levelTitle">Level 1: Commands</h2>
+          </div>
+          <span class="goal-badge" id="levelBadge">Step 1 of 5</span>
+        </div>
+        <p class="goal-text" id="levelGoal"></p>
+        <p class="goal-concept" id="levelConcept"></p>
+        <div class="goal-helpers">
+          <button class="chip-btn" id="btnExample" type="button">Show Example</button>
+          <button class="chip-btn" id="btnHint" type="button">Show Hint</button>
+          <button class="chip-btn" id="btnSample" type="button" style="display:none;">Try Sample Town</button>
+        </div>
+        <div class="helper-box" id="exampleBox"></div>
+        <div class="helper-box" id="hintBox"></div>
+      </article>
+
+      <div class="panel board-card">
+        <div class="canvas-frame">
+          <canvas id="cityCanvas" width="700" height="500" aria-label="Top-down Code City grid"></canvas>
+        </div>
+        <div class="board-footer">
+          <div class="goal-progress" id="progressPills"></div>
+          <span class="cursor-readout" id="cursorReadout">Builder: (0, 0) · grass</span>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedbackBox" role="status" aria-live="polite">
+        <div class="feedback-body" id="feedbackBody"></div>
+      </div>
+    </section>
+
+    <section class="code-col" aria-label="Code editor and controls">
+      <div class="panel editor-card">
+        <div class="editor-header">
+          <div class="editor-label">Your Code</div>
+          <div class="run-status" id="runStatus">Ready</div>
+        </div>
+
+        <div class="code-shell">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <div class="editor-wrap">
+            <div class="highlight-layer" id="hlLayer" aria-hidden="true"></div>
+            <textarea
+              id="codeInput"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              aria-label="Code editor"
+              placeholder="Type or tap commands here..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="vars-strip" id="varsStrip" aria-live="polite"></div>
+
+        <div class="tap-section">
+          <span class="tap-label">Tap to insert a command</span>
+          <div class="tap-grid" id="tapGrid"></div>
+        </div>
+
+        <div class="controls-bar">
+          <button class="btn-run" id="runBtn" type="button">▶ Run</button>
+          <button class="btn-sec btn-speed" id="speedBtn" type="button" title="Toggle speed">1×</button>
+          <button class="btn-sec" id="resetBtn" type="button" title="Reset city back to start">↺ Reset</button>
+          <button class="btn-sec" id="clearBtn" type="button" title="Clear code box">Clear</button>
+        </div>
+      </div>
+
+      <details class="panel quick-ref">
+        <summary>Quick Command Guide</summary>
+        <div class="ref-list">
+          <div class="ref-item"><code>house()</code> Build a cozy house</div>
+          <div class="ref-item"><code>road()</code> Road (or bridge on water!)</div>
+          <div class="ref-item"><code>tree()</code> Plant a swaying tree</div>
+          <div class="ref-item"><code>shop()</code> Build a corner shop</div>
+          <div class="ref-item"><code>park()</code> Build a fountain park</div>
+          <div class="ref-item"><code>water()</code> Place a blue pond</div>
+          <div class="ref-item"><code>clear()</code> Reset tile back to grass</div>
+          <div class="ref-item"><code>move("right")</code> Walk 1 step (left/up/down)</div>
+          <div class="ref-item"><code>repeat(3) { }</code> Repeat code inside</div>
+          <div class="ref-item"><code>let n = 4</code> Save a value by name</div>
+          <div class="ref-item"><code>if (tile == "water") { }</code> Check before acting</div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  const COLS = 7;
+  const ROWS = 5;
+  const MAX_STEPS = 250;
+  const MAX_REPEAT = 50;
+  const MAX_DEPTH = 8;
+
+  const BUILD_COMMANDS = new Set(['house', 'road', 'tree', 'shop', 'park', 'water', 'clear']);
+  const ALL_COMMANDS = new Set([...BUILD_COMMANDS, 'move']);
+  const DIRECTIONS = {
+    right: [1, 0],
+    left: [-1, 0],
+    up: [0, -1],
+    down: [0, 1]
+  };
+
+  /* -------------------- Sound Engine (100% offline Web Audio) -------------------- */
+  const Sound = (() => {
+    let ctx = null;
+    let muted = false;
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function tone(freq, dur, type = 'sine', gainVal = 0.08, slideTo = null) {
+      try {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (_) {}
+    }
+
+    return {
+      isMuted: () => muted,
+      toggle: () => {
+        muted = !muted;
+        if (!muted) tone(523.25, 0.09, 'triangle', 0.07);
+        return muted;
+      },
+      build: (kind) => {
+        if (kind === 'tree') tone(380, 0.11, 'sine', 0.07, 520);
+        else if (kind === 'road' || kind === 'bridge') tone(220, 0.08, 'triangle', 0.07, 260);
+        else if (kind === 'water') tone(440, 0.14, 'sine', 0.06, 310);
+        else if (kind === 'clear') tone(260, 0.08, 'sine', 0.05, 180);
+        else tone(330, 0.12, 'triangle', 0.08, 495);
+      },
+      move: () => tone(290, 0.06, 'sine', 0.04, 340),
+      bump: () => tone(165, 0.12, 'square', 0.04, 120),
+      error: () => {
+        tone(220, 0.14, 'sawtooth', 0.04, 170);
+      },
+      win: () => {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => setTimeout(() => tone(n, 0.22, 'triangle', 0.08), i * 85));
+      }
+    };
+  })();
+
+  /* -------------------- Level Definitions -------------------- */
+  const LEVELS = [
+    {
+      id: 0,
+      shortName: 'Commands',
+      badge: 'Level 1 of 5',
+      title: 'Level 1: Commands',
+      concept: 'A <strong>command</strong> is one simple instruction that tells the computer what to do.',
+      goal: 'Build a house on the house outline, then move right and plant a tree on the tree outline.',
+      exampleHtml: '<span class="helper-label">Example</span><pre>house()\nmove("right")\ntree()</pre>',
+      hintHtml: '<span class="helper-label">Hint</span>Add <code>move("right")</code> on line 2, then <code>tree()</code> on line 3. Press <strong>Run</strong>!',
+      successMsg: 'You gave your first commands! Each line ran one instruction and shaped your city.',
+      start: { x: 2, y: 2, dir: 'right' },
+      starterCode: 'house()\n',
+      buttons: [
+        { label: 'house()', insert: 'house()', kind: 'build' },
+        { label: 'tree()', insert: 'tree()', kind: 'build' },
+        { label: 'road()', insert: 'road()', kind: 'build' },
+        { label: 'move("right")', insert: 'move("right")', kind: 'move' },
+        { label: 'move("left")', insert: 'move("left")', kind: 'move' },
+        { label: 'move("up")', insert: 'move("up")', kind: 'move' },
+        { label: 'move("down")', insert: 'move("down")', kind: 'move' }
+      ],
+      preset: () => [
+        { x: 0, y: 0, type: 'tree' },
+        { x: 6, y: 4, type: 'tree' },
+        { x: 5, y: 0, type: 'water' },
+        { x: 6, y: 0, type: 'water' }
+      ],
+      targets: [
+        { x: 2, y: 2, type: 'house', label: 'House' },
+        { x: 3, y: 2, type: 'tree', label: 'Tree' }
+      ],
+      checkWin: (state) => {
+        const okHouse = getTileType(state.grid, 2, 2) === 'house';
+        const okTree = getTileType(state.grid, 3, 2) === 'tree';
+        if (okHouse && okTree) return { won: true };
+        if (getTileType(state.grid, 2, 2) === 'tree' && getTileType(state.grid, 3, 2) === 'house') {
+          return { won: false, nudge: 'So close! Put the house on the left outline and the tree on the right outline.' };
+        }
+        return { won: false };
+      }
+    },
+    {
+      id: 1,
+      shortName: 'Order',
+      badge: 'Level 2 of 5',
+      title: 'Level 2: Order',
+      concept: 'Computers run your code from <strong>top to bottom</strong>, so the order of your lines changes the result.',
+      goal: 'Fix the order of the lines to place a road, then a house, then a tree on their glowing outlines.',
+      exampleHtml: '<span class="helper-label">Example</span>Move onto a spot <em>before</em> you build on it:<pre>move("right")\nroad()</pre>',
+      hintHtml: '<span class="helper-label">Hint</span>Try this order: <code>move("right")</code>, <code>road()</code>, <code>move("right")</code>, <code>house()</code>, <code>move("right")</code>, <code>tree()</code>.',
+      successMsg: 'Spot on! Moving even one line up or down changes where everything lands.',
+      start: { x: 1, y: 2, dir: 'right' },
+      starterCode: 'move("right")\nhouse()\nroad()\nmove("right")\ntree()',
+      buttons: [
+        { label: 'move("right")', insert: 'move("right")', kind: 'move' },
+        { label: 'road()', insert: 'road()', kind: 'build' },
+        { label: 'house()', insert: 'house()', kind: 'build' },
+        { label: 'tree()', insert: 'tree()', kind: 'build' },
+        { label: 'move("left")', insert: 'move("left")', kind: 'move' },
+        { label: 'move("up")', insert: 'move("up")', kind: 'move' },
+        { label: 'move("down")', insert: 'move("down")', kind: 'move' }
+      ],
+      preset: () => [
+        { x: 1, y: 2, type: 'road' },
+        { x: 0, y: 2, type: 'road' },
+        { x: 0, y: 0, type: 'tree' },
+        { x: 6, y: 0, type: 'tree' },
+        { x: 6, y: 4, type: 'tree' }
+      ],
+      targets: [
+        { x: 2, y: 2, type: 'road', label: 'Road' },
+        { x: 3, y: 2, type: 'house', label: 'House' },
+        { x: 4, y: 2, type: 'tree', label: 'Tree' }
+      ],
+      checkWin: (state) => {
+        const ok =
+          getTileType(state.grid, 2, 2) === 'road' &&
+          getTileType(state.grid, 3, 2) === 'house' &&
+          getTileType(state.grid, 4, 2) === 'tree';
+        return { won: ok };
+      }
+    },
+    {
+      id: 2,
+      shortName: 'Loops',
+      badge: 'Level 3 of 5',
+      title: 'Level 3: Loops',
+      concept: 'A <strong>loop</strong> repeats the commands inside <code>{ }</code> so you do not have to type them over and over.',
+      goal: 'Use a repeat loop to build all 4 houses along the street.',
+      exampleHtml: '<span class="helper-label">Example</span>This plants 3 trees in a row:<pre>repeat(3) {\n  tree()\n  move("right")\n}</pre>',
+      hintHtml: '<span class="helper-label">Hint</span>Change <code>repeat(2)</code> to <code>repeat(4)</code> and press <strong>Run</strong>!',
+      successMsg: 'Four houses from four lines of code! That is the superpower of loops.',
+      start: { x: 1, y: 2, dir: 'right' },
+      starterCode: 'repeat(2) {\n  house()\n  move("right")\n}',
+      buttons: [
+        { label: 'repeat(4) { }', insert: 'repeat(4) {\n  house()\n  move("right")\n}', kind: 'logic' },
+        { label: 'house()', insert: 'house()', kind: 'build' },
+        { label: 'move("right")', insert: 'move("right")', kind: 'move' },
+        { label: 'road()', insert: 'road()', kind: 'build' },
+        { label: 'tree()', insert: 'tree()', kind: 'build' }
+      ],
+      preset: () => [
+        { x: 0, y: 3, type: 'road' },
+        { x: 1, y: 3, type: 'road' },
+        { x: 2, y: 3, type: 'road' },
+        { x: 3, y: 3, type: 'road' },
+        { x: 4, y: 3, type: 'road' },
+        { x: 5, y: 3, type: 'road' },
+        { x: 6, y: 3, type: 'road' },
+        { x: 0, y: 1, type: 'tree' },
+        { x: 6, y: 1, type: 'tree' }
+      ],
+      targets: [
+        { x: 1, y: 2, type: 'house', label: 'House 1' },
+        { x: 2, y: 2, type: 'house', label: 'House 2' },
+        { x: 3, y: 2, type: 'house', label: 'House 3' },
+        { x: 4, y: 2, type: 'house', label: 'House 4' }
+      ],
+      checkWin: (state, meta) => {
+        const allHouses = [1, 2, 3, 4].every((x) => getTileType(state.grid, x, 2) === 'house');
+        if (!allHouses) return { won: false };
+        if (!meta.usedRepeat) {
+          return { won: false, nudge: 'Great row of houses! Now build them with repeat(4) { ... } so you practice loops.' };
+        }
+        return { won: true };
+      }
+    },
+    {
+      id: 3,
+      shortName: 'Variables',
+      badge: 'Level 4 of 5',
+      title: 'Level 4: Variables',
+      concept: 'A <strong>variable</strong> is a named box that stores a value, like a number, so you can reuse it anywhere.',
+      goal: 'Change the variable called count so the loop builds all 5 road tiles in front of the houses.',
+      exampleHtml: '<span class="helper-label">Example</span>Save a number once, then use its name:<pre>let steps = 3\nrepeat(steps) {\n  tree()\n  move("right")\n}</pre>',
+      hintHtml: '<span class="helper-label">Hint</span>Look at line 1. Change <code>let count = 2</code> to <code>let count = 5</code>!',
+      successMsg: 'Change one variable and the whole loop adapts automatically. Nice work!',
+      start: { x: 1, y: 2, dir: 'right' },
+      starterCode: 'let count = 2\nrepeat(count) {\n  road()\n  move("right")\n}',
+      buttons: [
+        { label: 'let count = 5', insert: 'let count = 5', kind: 'logic' },
+        { label: 'repeat(count) { }', insert: 'repeat(count) {\n  road()\n  move("right")\n}', kind: 'logic' },
+        { label: 'road()', insert: 'road()', kind: 'build' },
+        { label: 'move("right")', insert: 'move("right")', kind: 'move' },
+        { label: 'house()', insert: 'house()', kind: 'build' },
+        { label: 'tree()', insert: 'tree()', kind: 'build' }
+      ],
+      preset: () => [
+        { x: 1, y: 1, type: 'house' },
+        { x: 2, y: 1, type: 'house' },
+        { x: 3, y: 1, type: 'house' },
+        { x: 4, y: 1, type: 'house' },
+        { x: 5, y: 1, type: 'house' },
+        { x: 0, y: 4, type: 'tree' },
+        { x: 6, y: 4, type: 'tree' }
+      ],
+      targets: [
+        { x: 1, y: 2, type: 'road', label: 'Road 1' },
+        { x: 2, y: 2, type: 'road', label: 'Road 2' },
+        { x: 3, y: 2, type: 'road', label: 'Road 3' },
+        { x: 4, y: 2, type: 'road', label: 'Road 4' },
+        { x: 5, y: 2, type: 'road', label: 'Road 5' }
+      ],
+      checkWin: (state, meta) => {
+        const allRoad = [1, 2, 3, 4, 5].every((x) => getTileType(state.grid, x, 2) === 'road');
+        if (!allRoad) return { won: false };
+        if (!meta.usedVarInRepeat) {
+          return { won: false, nudge: 'The road is complete! Try storing 5 in let count = 5 and writing repeat(count).' };
+        }
+        return { won: true };
+      }
+    },
+    {
+      id: 4,
+      shortName: 'If Checks',
+      badge: 'Level 5 of 5',
+      title: 'Level 5: If Statements',
+      concept: 'An <strong>if statement</strong> checks a question first and only runs its code when the answer is true.',
+      goal: 'Walk across all 5 spots: build a bridge with road() on water, and a house() on grass.',
+      exampleHtml: '<span class="helper-label">Example</span><code>road()</code> turns into a bridge on water:<pre>if (tile == "water") {\n  road()\n} else {\n  house()\n}</pre>',
+      hintHtml: '<span class="helper-label">Hint</span>Inside <code>else { ... }</code>, change <code>tree()</code> to <code>house()</code>!',
+      successMsg: 'You mastered all 5 coding basics! Free Build mode is ready whenever you are.',
+      start: { x: 1, y: 2, dir: 'right' },
+      starterCode: 'repeat(5) {\n  if (tile == "water") {\n    road()\n  } else {\n    tree()\n  }\n  move("right")\n}',
+      buttons: [
+        { label: 'if (tile == "water")', insert: 'if (tile == "water") {\n  road()\n} else {\n  house()\n}', kind: 'logic' },
+        { label: 'repeat(5) { }', insert: 'repeat(5) {\n  \n}', kind: 'logic' },
+        { label: 'road()', insert: 'road()', kind: 'build' },
+        { label: 'house()', insert: 'house()', kind: 'build' },
+        { label: 'tree()', insert: 'tree()', kind: 'build' },
+        { label: 'move("right")', insert: 'move("right")', kind: 'move' }
+      ],
+      preset: () => [
+        { x: 2, y: 0, type: 'water' },
+        { x: 2, y: 1, type: 'water' },
+        { x: 2, y: 2, type: 'water' },
+        { x: 2, y: 3, type: 'water' },
+        { x: 2, y: 4, type: 'water' },
+        { x: 4, y: 0, type: 'water' },
+        { x: 4, y: 1, type: 'water' },
+        { x: 4, y: 2, type: 'water' },
+        { x: 4, y: 3, type: 'water' },
+        { x: 4, y: 4, type: 'water' },
+        { x: 0, y: 0, type: 'tree' },
+        { x: 6, y: 4, type: 'tree' }
+      ],
+      targets: [
+        { x: 1, y: 2, type: 'house', label: 'House' },
+        { x: 2, y: 2, type: 'bridge', label: 'Bridge' },
+        { x: 3, y: 2, type: 'house', label: 'House' },
+        { x: 4, y: 2, type: 'bridge', label: 'Bridge' },
+        { x: 5, y: 2, type: 'house', label: 'House' }
+      ],
+      checkWin: (state, meta) => {
+        const ok =
+          getTileType(state.grid, 1, 2) === 'house' &&
+          getTileType(state.grid, 2, 2) === 'bridge' &&
+          getTileType(state.grid, 3, 2) === 'house' &&
+          getTileType(state.grid, 4, 2) === 'bridge' &&
+          getTileType(state.grid, 5, 2) === 'house';
+        if (!ok) return { won: false };
+        if (!meta.usedIf) {
+          return { won: false, nudge: 'Awesome city! Use an if (tile == "water") { ... } check so your code decides on its own.' };
+        }
+        return { won: true };
+      }
+    },
+    {
+      id: 5,
+      shortName: '★ Free Build',
+      badge: 'Free Build',
+      title: 'Free Build Mode',
+      concept: 'Mix <strong>commands</strong>, <strong>loops</strong>, <strong>variables</strong>, and <strong>if checks</strong> to build any town you imagine. Tap any tile to move the builder there!',
+      goal: 'No limits — design your own Code City!',
+      exampleHtml: '<span class="helper-label">Idea</span>Try combining <code>shop()</code>, <code>park()</code>, <code>road()</code>, and bridges over the river!',
+      hintHtml: '<span class="helper-label">Tip</span>Click any square on the grass or river to jump the builder there, or tap <strong>Try Sample Town</strong>.',
+      successMsg: '',
+      isFree: true,
+      start: { x: 0, y: 2, dir: 'right' },
+      starterCode: '// Build your dream city!\nlet blocks = 4\nrepeat(blocks) {\n  road()\n  move("right")\n}\nshop()',
+      sampleCode: '// A cozy riverside town\nrepeat(6) {\n  road()\n  move("right")\n}\nroad()\nmove("up")\nrepeat(6) {\n  if (tile == "grass") {\n    house()\n  }\n  move("left")\n}\nshop()\nmove("right")\npark()\nmove("right")\nhouse()\nmove("right")\ntree()',
+      buttons: [
+        { label: 'house()', insert: 'house()', kind: 'build' },
+        { label: 'road()', insert: 'road()', kind: 'build' },
+        { label: 'tree()', insert: 'tree()', kind: 'build' },
+        { label: 'shop()', insert: 'shop()', kind: 'build' },
+        { label: 'park()', insert: 'park()', kind: 'build' },
+        { label: 'water()', insert: 'water()', kind: 'build' },
+        { label: 'clear()', insert: 'clear()', kind: 'build' },
+        { label: 'move("right")', insert: 'move("right")', kind: 'move' },
+        { label: 'move("left")', insert: 'move("left")', kind: 'move' },
+        { label: 'move("up")', insert: 'move("up")', kind: 'move' },
+        { label: 'move("down")', insert: 'move("down")', kind: 'move' },
+        { label: 'repeat(3) { }', insert: 'repeat(3) {\n  \n}', kind: 'logic' },
+        { label: 'let n = 3', insert: 'let n = 3', kind: 'logic' },
+        { label: 'if (tile == "water")', insert: 'if (tile == "water") {\n  road()\n} else {\n  house()\n}', kind: 'logic' }
+      ],
+      preset: () => [
+        { x: 5, y: 0, type: 'water' },
+        { x: 5, y: 1, type: 'water' },
+        { x: 5, y: 2, type: 'water' },
+        { x: 5, y: 3, type: 'water' },
+        { x: 5, y: 4, type: 'water' },
+        { x: 0, y: 0, type: 'tree' },
+        { x: 6, y: 0, type: 'tree' },
+        { x: 6, y: 4, type: 'tree' }
+      ],
+      targets: [],
+      checkWin: () => ({ won: false })
+    }
+  ];
+
+  /* -------------------- Friendly Suggestion Helper -------------------- */
+  function editDistance(a, b) {
+    const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[a.length][b.length];
+  }
+
+  function suggestCommand(word) {
+    const lower = word.toLowerCase();
+    const candidates = [...ALL_COMMANDS, 'repeat', 'let', 'if', 'else'];
+    let best = null;
+    let bestD = 3;
+    for (const c of candidates) {
+      const d = editDistance(lower, c);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  }
+
+  /* -------------------- Safe Custom Tokenizer & Parser (NO eval) -------------------- */
+  class CodeError extends Error {
+    constructor(line, message) {
+      super(message);
+      this.line = line;
+    }
+  }
+
+  function tokenize(source) {
+    const tokens = [];
+    let i = 0;
+    let line = 1;
+    const len = source.length;
+
+    while (i < len) {
+      const ch = source[i];
+      if (ch === ' ' || ch === '\t' || ch === '\r') { i++; continue; }
+      if (ch === '\n') { tokens.push({ type: 'NL', line }); i++; line++; continue; }
+      // Comments // or #
+      if ((ch === '/' && source[i + 1] === '/') || ch === '#') {
+        while (i < len && source[i] !== '\n') i++;
+        continue;
+      }
+      if (ch === ';') { tokens.push({ type: 'SEMI', line }); i++; continue; }
+      if ('(){},+-*'.includes(ch)) {
+        tokens.push({ type: 'SYM', value: ch, line });
+        i++;
+        continue;
+      }
+      // Two-char comparison operators
+      const two = source.slice(i, i + 2);
+      if (two === '==' || two === '!=' || two === '<=' || two === '>=') {
+        tokens.push({ type: 'OP', value: two, line });
+        i += 2;
+        continue;
+      }
+      if (ch === '=' || ch === '<' || ch === '>') {
+        tokens.push({ type: 'OP', value: ch, line });
+        i++;
+        continue;
+      }
+      // String literals
+      if (ch === '"' || ch === "'") {
+        const quote = ch;
+        const startLine = line;
+        i++;
+        let str = '';
+        let closed = false;
+        while (i < len) {
+          if (source[i] === quote) { closed = true; i++; break; }
+          if (source[i] === '\n') break;
+          str += source[i++];
+        }
+        if (!closed) {
+          throw new CodeError(startLine, `Line ${startLine}: Missing closing quote ${quote} at the end of "${str}".`);
+        }
+        tokens.push({ type: 'STR', value: str, line: startLine });
+        continue;
+      }
+      // Numbers
+      if (/[0-9]/.test(ch)) {
+        let num = '';
+        while (i < len && /[0-9.]/.test(source[i])) num += source[i++];
+        if ((num.match(/\./g) || []).length > 1) {
+          throw new CodeError(line, `Line ${line}: "${num}" is not a valid number. Try a simple number like 3 or 5.`);
+        }
+        tokens.push({ type: 'NUM', value: Number(num), line });
+        continue;
+      }
+      // Identifiers
+      if (/[a-zA-Z_]/.test(ch)) {
+        let id = '';
+        while (i < len && /[a-zA-Z0-9_]/.test(source[i])) id += source[i++];
+        tokens.push({ type: 'ID', value: id, line });
+        continue;
+      }
+      throw new CodeError(line, `Line ${line}: I don't understand the symbol "${ch}". Try removing it.`);
+    }
+
+    tokens.push({ type: 'EOF', line });
+    return tokens;
+  }
+
+  function parseCode(source) {
+    const tokens = tokenize(source);
+    let pos = 0;
+
+    const peek = (offset = 0) => tokens[pos + offset] || tokens[tokens.length - 1];
+    const next = () => tokens[pos++];
+    const skipSep = () => {
+      while (peek().type === 'NL' || peek().type === 'SEMI') next();
+    };
+    const skipNL = () => {
+      while (peek().type === 'NL') next();
+    };
+
+    function parsePrimary() {
+      const t = peek();
+      if (t.type === 'NUM') { next(); return { kind: 'num', value: t.value, line: t.line }; }
+      if (t.type === 'STR') { next(); return { kind: 'str', value: t.value, line: t.line }; }
+      if (t.type === 'SYM' && t.value === '-') {
+        next();
+        const inner = parsePrimary();
+        if (inner.kind === 'num') return { kind: 'num', value: -inner.value, line: t.line };
+        return { kind: 'bin', op: '-', left: { kind: 'num', value: 0, line: t.line }, right: inner, line: t.line };
+      }
+      if (t.type === 'SYM' && t.value === '(') {
+        next();
+        const expr = parseExpr();
+        if (peek().type !== 'SYM' || peek().value !== ')') {
+          throw new CodeError(t.line, `Line ${t.line}: Missing closing ) for this expression.`);
+        }
+        next();
+        return expr;
+      }
+      if (t.type === 'ID') {
+        next();
+        return { kind: 'var', name: t.value, line: t.line };
+      }
+      throw new CodeError(t.line, `Line ${t.line}: Expected a number, word in quotes, or variable name here.`);
+    }
+
+    function parseExpr() {
+      let left = parsePrimary();
+      while (peek().type === 'SYM' && (peek().value === '+' || peek().value === '-' || peek().value === '*')) {
+        const opTok = next();
+        const right = parsePrimary();
+        left = { kind: 'bin', op: opTok.value, left, right, line: opTok.line };
+      }
+      return left;
+    }
+
+    function parseCondition() {
+      const left = parseExpr();
+      const t = peek();
+      if (t.type === 'OP') {
+        next();
+        if (t.value === '=') {
+          throw new CodeError(t.line, `Line ${t.line}: Use two equals signs == to compare inside if (...), like tile == "water".`);
+        }
+        const right = parseExpr();
+        return { op: t.value, left, right, line: t.line };
+      }
+      throw new CodeError(t.line, `Line ${t.line}: Add a comparison like == inside if (...), for example: if (tile == "water").`);
+    }
+
+    function parseBlock(openLine, label) {
+      skipNL();
+      if (peek().type !== 'SYM' || peek().value !== '{') {
+        throw new CodeError(openLine, `Line ${openLine}: Add { after ${label} to start the block, and } at the end.`);
+      }
+      next();
+      const body = [];
+      skipSep();
+      while (peek().type !== 'EOF' && !(peek().type === 'SYM' && peek().value === '}')) {
+        body.push(parseStatement());
+        skipSep();
+      }
+      if (peek().type !== 'SYM' || peek().value !== '}') {
+        throw new CodeError(openLine, `Line ${openLine}: Missing closing } for the ${label} block. Add } on a new line at the end.`);
+      }
+      next();
+      return body;
+    }
+
+    function parseStatement() {
+      const t = peek();
+      if (t.type !== 'ID') {
+        if (t.type === 'SYM' && t.value === '}') {
+          throw new CodeError(t.line, `Line ${t.line}: Extra } with no matching { above it. Remove this }.`);
+        }
+        throw new CodeError(t.line, `Line ${t.line}: Unexpected "${t.value || ''}". Start a line with a command like house(), move("right"), repeat(3) { }, let, or if.`);
+      }
+
+      // let / var declaration
+      if (t.value === 'let' || t.value === 'var') {
+        next();
+        const nameTok = peek();
+        if (nameTok.type !== 'ID') {
+          throw new CodeError(t.line, `Line ${t.line}: Give your variable a name, like let count = 5.`);
+        }
+        next();
+        if (peek().type !== 'OP' || peek().value !== '=') {
+          throw new CodeError(t.line, `Line ${t.line}: Add = after "${nameTok.value}", like let ${nameTok.value} = 5.`);
+        }
+        next();
+        const expr = parseExpr();
+        return { kind: 'let', name: nameTok.value, expr, line: t.line };
+      }
+
+      // repeat(n) { ... }
+      if (t.value === 'repeat') {
+        next();
+        if (peek().type !== 'SYM' || peek().value !== '(') {
+          throw new CodeError(t.line, `Line ${t.line}: Add ( ) after repeat with a number inside, like repeat(3) { ... }.`);
+        }
+        next();
+        if (peek().type === 'SYM' && peek().value === ')') {
+          throw new CodeError(t.line, `Line ${t.line}: Put a number inside repeat( ), like repeat(3) { ... }.`);
+        }
+        const countExpr = parseExpr();
+        if (peek().type !== 'SYM' || peek().value !== ')') {
+          throw new CodeError(t.line, `Line ${t.line}: Missing closing ) after repeat number.`);
+        }
+        next();
+        const body = parseBlock(t.line, 'repeat(...)');
+        return { kind: 'repeat', countExpr, body, line: t.line };
+      }
+
+      // if (cond) { ... } else { ... }
+      if (t.value === 'if') {
+        next();
+        if (peek().type !== 'SYM' || peek().value !== '(') {
+          throw new CodeError(t.line, `Line ${t.line}: Add ( ) around your question, like if (tile == "water") { ... }.`);
+        }
+        next();
+        const cond = parseCondition();
+        if (peek().type !== 'SYM' || peek().value !== ')') {
+          throw new CodeError(t.line, `Line ${t.line}: Missing closing ) after the if condition.`);
+        }
+        next();
+        const thenBody = parseBlock(t.line, 'if (...)');
+        let elseBody = null;
+        skipNL();
+        if (peek().type === 'ID' && peek().value === 'else') {
+          const elseTok = next();
+          skipNL();
+          if (peek().type === 'ID' && peek().value === 'if') {
+            elseBody = [parseStatement()];
+          } else {
+            elseBody = parseBlock(elseTok.line, 'else');
+          }
+        }
+        return { kind: 'if', cond, thenBody, elseBody, line: t.line };
+      }
+
+      if (t.value === 'else') {
+        throw new CodeError(t.line, `Line ${t.line}: "else" needs an if (...) { ... } block right before it.`);
+      }
+
+      // Assignment without let (e.g., count = 5)
+      if (peek(1).type === 'OP' && peek(1).value === '=') {
+        next();
+        next();
+        const expr = parseExpr();
+        return { kind: 'assign', name: t.value, expr, line: t.line };
+      }
+
+      // Command call
+      if (peek(1).type === 'SYM' && peek(1).value === '(') {
+        next();
+        next();
+        const args = [];
+        if (!(peek().type === 'SYM' && peek().value === ')')) {
+          while (true) {
+            args.push(parseExpr());
+            if (peek().type === 'SYM' && peek().value === ',') { next(); continue; }
+            break;
+          }
+        }
+        if (peek().type !== 'SYM' || peek().value !== ')') {
+          throw new CodeError(t.line, `Line ${t.line}: Missing closing ) for ${t.value}( ).`);
+        }
+        next();
+        if (!ALL_COMMANDS.has(t.value)) {
+          const sug = suggestCommand(t.value);
+          const extra = sug ? ` Did you mean ${sug}()?` : ' Try house(), road(), tree(), or move("right").';
+          throw new CodeError(t.line, `Line ${t.line}: I don't know the command "${t.value}()".${extra}`);
+        }
+        if (t.value === 'move') {
+          if (args.length !== 1) {
+            throw new CodeError(t.line, `Line ${t.line}: Tell move() which way to go, like move("right").`);
+          }
+          if (args[0].kind === 'var' && ['right', 'left', 'up', 'down'].includes(args[0].name.toLowerCase())) {
+            throw new CodeError(t.line, `Line ${t.line}: Put quotes around the direction — write move("${args[0].name}").`);
+          }
+        } else if (args.length > 0) {
+          throw new CodeError(t.line, `Line ${t.line}: ${t.value}() doesn't need anything inside the parentheses. Write ${t.value}().`);
+        }
+        return { kind: 'call', name: t.value, args, line: t.line };
+      }
+
+      // Missing parentheses on a known command
+      if (ALL_COMMANDS.has(t.value)) {
+        throw new CodeError(t.line, `Line ${t.line}: Add parentheses after ${t.value} — write ${t.value}(${t.value === 'move' ? '"right"' : ''}).`);
+      }
+
+      const sug = suggestCommand(t.value);
+      const hint = sug
+        ? ` Did you mean ${ALL_COMMANDS.has(sug) ? sug + '()' : sug}?`
+        : ' Try house(), road(), tree(), or move("right").';
+      throw new CodeError(t.line, `Line ${t.line}: I don't know "${t.value}".${hint}`);
+    }
+
+    const stmts = [];
+    skipSep();
+    while (peek().type !== 'EOF') {
+      stmts.push(parseStatement());
+      skipSep();
+    }
+    return stmts;
+  }
+
+  /* -------------------- Compile AST into Step Queue (with runaway protection) -------------------- */
+  function compileSteps(ast, initialState) {
+    const simGrid = cloneGrid(initialState.grid);
+    let sx = initialState.x;
+    let sy = initialState.y;
+    const vars = Object.create(null);
+    const steps = [];
+    const meta = { usedRepeat: false, usedVarInRepeat: false, usedIf: false };
+
+    function tileName(x, y) {
+      return getTileType(simGrid, x, y);
+    }
+
+    function evalExpr(expr) {
+      if (expr.kind === 'num' || expr.kind === 'str') return expr.value;
+      if (expr.kind === 'var') {
+        if (expr.name === 'tile') return tileName(sx, sy);
+        if (expr.name === 'x') return sx;
+        if (expr.name === 'y') return sy;
+        if (Object.prototype.hasOwnProperty.call(vars, expr.name)) return vars[expr.name];
+        throw new CodeError(expr.line, `Line ${expr.line}: I don't know the variable "${expr.name}" yet. Add let ${expr.name} = 3 above this line.`);
+      }
+      if (expr.kind === 'bin') {
+        const l = evalExpr(expr.left);
+        const r = evalExpr(expr.right);
+        if (expr.op === '+') return l + r;
+        if (typeof l !== 'number' || typeof r !== 'number') {
+          throw new CodeError(expr.line, `Line ${expr.line}: Use numbers with "${expr.op}".`);
+        }
+        if (expr.op === '-') return l - r;
+        if (expr.op === '*') return l * r;
+      }
+      throw new CodeError(expr.line, `Line ${expr.line}: Couldn't read this value.`);
+    }
+
+    function evalCond(cond) {
+      const l = evalExpr(cond.left);
+      const r = evalExpr(cond.right);
+      const norm = (v) => (typeof v === 'string' ? v.toLowerCase() : v);
+      const a = norm(l);
+      const b = norm(r);
+      // Treat "empty" as matching grass
+      const matches = (x, y) => x === y || (x === 'grass' && y === 'empty') || (x === 'empty' && y === 'grass');
+      if (cond.op === '==') return matches(a, b);
+      if (cond.op === '!=') return !matches(a, b);
+      if (cond.op === '<') return a < b;
+      if (cond.op === '>') return a > b;
+      if (cond.op === '<=') return a <= b;
+      if (cond.op === '>=') return a >= b;
+      return false;
+    }
+
+    function guardStep(line) {
+      if (steps.length >= MAX_STEPS) {
+        throw new CodeError(line, `Stopped safely on Line ${line}: your code ran more than ${MAX_STEPS} steps! Try smaller repeat numbers.`);
+      }
+    }
+
+    function execList(list, depth) {
+      if (depth > MAX_DEPTH) {
+        throw new CodeError(list[0]?.line || 1, `Stopped safely: blocks are nested too deeply inside each other (limit is ${MAX_DEPTH}).`);
+      }
+      for (const node of list) {
+        guardStep(node.line);
+        if (node.kind === 'let' || node.kind === 'assign') {
+          if (node.kind === 'assign' && !Object.prototype.hasOwnProperty.call(vars, node.name)) {
+            throw new CodeError(node.line, `Line ${node.line}: Write "let ${node.name} = ..." the first time you create a variable.`);
+          }
+          const val = evalExpr(node.expr);
+          vars[node.name] = val;
+          steps.push({ type: 'var', line: node.line, name: node.name, value: val, varsSnapshot: { ...vars } });
+        } else if (node.kind === 'repeat') {
+          meta.usedRepeat = true;
+          if (node.countExpr.kind === 'var' || (node.countExpr.kind === 'bin' && (node.countExpr.left.kind === 'var' || node.countExpr.right.kind === 'var'))) {
+            meta.usedVarInRepeat = true;
+          }
+          const raw = evalExpr(node.countExpr);
+          if (typeof raw !== 'number' || !Number.isFinite(raw) || Math.floor(raw) !== raw) {
+            throw new CodeError(node.line, `Line ${node.line}: repeat() needs a whole number like 3, not "${raw}".`);
+          }
+          if (raw < 0) {
+            throw new CodeError(node.line, `Line ${node.line}: repeat() can't use a negative number (${raw}). Try a number like 3.`);
+          }
+          if (raw > MAX_REPEAT) {
+            throw new CodeError(node.line, `Line ${node.line}: repeat(${raw}) is too big! Try a number between 1 and ${MAX_REPEAT}.`);
+          }
+          for (let r = 1; r <= raw; r++) {
+            guardStep(node.line);
+            steps.push({ type: 'loop', line: node.line, iter: r, total: raw, varsSnapshot: { ...vars } });
+            execList(node.body, depth + 1);
+          }
+        } else if (node.kind === 'if') {
+          meta.usedIf = true;
+          const result = evalCond(node.cond);
+          const checkedVal = evalExpr(node.cond.left);
+          const targetVal = evalExpr(node.cond.right);
+          const fmt = (v) => (typeof v === 'string' ? `"${v}"` : String(v));
+          steps.push({
+            type: 'if',
+            line: node.line,
+            result,
+            label: `${fmt(checkedVal)} ${node.cond.op} ${fmt(targetVal)} ${result ? '✓' : '✗'}`,
+            varsSnapshot: { ...vars }
+          });
+          if (result) {
+            execList(node.thenBody, depth + 1);
+          } else if (node.elseBody) {
+            execList(node.elseBody, depth + 1);
+          }
+        } else if (node.kind === 'call') {
+          if (node.name === 'move') {
+            const rawDir = evalExpr(node.args[0]);
+            if (typeof rawDir !== 'string' || !DIRECTIONS[rawDir.toLowerCase()]) {
+              throw new CodeError(node.line, `Line ${node.line}: Unknown direction "${rawDir}". Use "right", "left", "up", or "down".`);
+            }
+            const dir = rawDir.toLowerCase();
+            const [dx, dy] = DIRECTIONS[dir];
+            const nx = sx + dx;
+            const ny = sy + dy;
+            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+              steps.push({ type: 'bump', line: node.line, dir, varsSnapshot: { ...vars } });
+            } else {
+              sx = nx;
+              sy = ny;
+              steps.push({ type: 'move', line: node.line, dir, toX: sx, toY: sy, varsSnapshot: { ...vars } });
+            }
+          } else {
+            const current = getTileType(simGrid, sx, sy);
+            const built = applyBuildToGrid(simGrid, sx, sy, node.name);
+            const sameSpotWarning = built === current && node.name !== 'clear' && current !== 'grass';
+            steps.push({
+              type: 'build',
+              line: node.line,
+              cmd: node.name,
+              placed: built,
+              x: sx,
+              y: sy,
+              sameSpotWarning,
+              varsSnapshot: { ...vars }
+            });
+          }
+        }
+      }
+    }
+
+    execList(ast, 0);
+    return { steps, meta };
+  }
+
+  /* -------------------- Grid Helpers -------------------- */
+  function createEmptyGrid() {
+    return Array.from({ length: ROWS }, () =>
+      Array.from({ length: COLS }, () => ({ type: 'grass', baseWater: false, pop: 1 }))
+    );
+  }
+
+  function cloneGrid(g) {
+    return g.map((row) => row.map((cell) => ({ ...cell })));
+  }
+
+  function getTileType(grid, x, y) {
+    if (y < 0 || y >= ROWS || x < 0 || x >= COLS) return 'edge';
+    return grid[y][x].type;
+  }
+
+  function applyBuildToGrid(grid, x, y, cmd) {
+    const cell = grid[y][x];
+    if (cmd === 'clear') {
+      cell.type = cell.baseWater ? 'water' : 'grass';
+      cell.baseWater = cell.type === 'water';
+      return cell.type;
+    }
+    if (cmd === 'water') {
+      cell.type = 'water';
+      cell.baseWater = true;
+      return 'water';
+    }
+    if (cmd === 'road') {
+      if (cell.type === 'water' || cell.type === 'bridge') {
+        cell.type = 'bridge';
+        cell.baseWater = true;
+        return 'bridge';
+      }
+      cell.type = 'road';
+      return 'road';
+    }
+    if (cmd === 'house' || cmd === 'tree' || cmd === 'shop' || cmd === 'park') {
+      cell.type = cmd;
+      return cmd;
+    }
+    return cell.type;
+  }
+
+  /* -------------------- App State -------------------- */
+  const state = {
+    levelIdx: 0,
+    completed: {},
+    grid: createEmptyGrid(),
+    builder: { x: 2, y: 2, renderX: 2, renderY: 2, dir: 'right', bumpX: 0, bumpY: 0, bubble: null },
+    particles: [],
+    running: false,
+    speed: 1,
+    activeLine: -1,
+    errorLine: -1,
+    runToken: 0,
+    hoverCell: null
+  };
+
+  try {
+    const saved = localStorage.getItem('code_city_done_v1');
+    if (saved) state.completed = JSON.parse(saved) || {};
+  } catch (_) {}
+
+  function saveProgress() {
+    try {
+      localStorage.setItem('code_city_done_v1', JSON.stringify(state.completed));
+    } catch (_) {}
+  }
+
+  /* -------------------- DOM Refs -------------------- */
+  const $ = (id) => document.getElementById(id);
+  const levelNav = $('levelNav');
+  const levelTitle = $('levelTitle');
+  const levelBadge = $('levelBadge');
+  const levelGoal = $('levelGoal');
+  const levelConcept = $('levelConcept');
+  const btnExample = $('btnExample');
+  const btnHint = $('btnHint');
+  const btnSample = $('btnSample');
+  const exampleBox = $('exampleBox');
+  const hintBox = $('hintBox');
+  const canvas = $('cityCanvas');
+  const ctx = canvas.getContext('2d');
+  const progressPills = $('progressPills');
+  const cursorReadout = $('cursorReadout');
+  const feedbackBox = $('feedbackBox');
+  const feedbackBody = $('feedbackBody');
+  const codeInput = $('codeInput');
+  const gutter = $('gutter');
+  const hlLayer = $('hlLayer');
+  const varsStrip = $('varsStrip');
+  const tapGrid = $('tapGrid');
+  const runBtn = $('runBtn');
+  const speedBtn = $('speedBtn');
+  const resetBtn = $('resetBtn');
+  const clearBtn = $('clearBtn');
+  const runStatus = $('runStatus');
+  const soundBtn = $('soundBtn');
+
+  /* -------------------- UI Sync Functions -------------------- */
+  function renderLevelNav() {
+    levelNav.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lvl-pill';
+      if (idx === state.levelIdx) btn.classList.add('active');
+      if (state.completed[idx]) btn.classList.add('done');
+      if (lvl.isFree) btn.classList.add('free');
+      const prefix = lvl.isFree ? '' : state.completed[idx] ? '✓ ' : `${idx + 1}. `;
+      btn.textContent = `${prefix}${lvl.shortName}`;
+      btn.setAttribute('aria-current', idx === state.levelIdx ? 'page' : 'false');
+      btn.addEventListener('click', () => loadLevel(idx));
+      levelNav.appendChild(btn);
+    });
+  }
+
+  function updateEditorHighlights() {
+    const lines = codeInput.value.split('\n');
+    const count = Math.max(lines.length, 1);
+    let gHtml = '';
+    let hHtml = '';
+    for (let i = 1; i <= count; i++) {
+      const cls = i === state.errorLine ? 'err' : i === state.activeLine ? 'active' : '';
+      gHtml += `<div class="gutter-line ${cls}">${i}</div>`;
+      hHtml += `<div class="hl-line ${cls}"></div>`;
+    }
+    gutter.innerHTML = gHtml;
+    hlLayer.innerHTML = hHtml;
+    gutter.scrollTop = codeInput.scrollTop;
+    hlLayer.style.transform = `translateY(${-codeInput.scrollTop}px)`;
+  }
+
+  function updateVarsStrip(varsObj) {
+    const keys = Object.keys(varsObj || {});
+    if (!keys.length) {
+      varsStrip.classList.remove('show');
+      varsStrip.innerHTML = '';
+      return;
+    }
+    varsStrip.classList.add('show');
+    varsStrip.innerHTML =
+      '<span style="font-weight:800;color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:.04em;">Variables:</span>' +
+      keys.map((k) => `<span class="var-chip">${escapeHtml(k)} = ${escapeHtml(String(varsObj[k]))}</span>`).join('');
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function updateProgressPills() {
+    const lvl = LEVELS[state.levelIdx];
+    progressPills.innerHTML = '';
+    if (lvl.isFree) {
+      let count = 0;
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (state.grid[y][x].type !== 'grass' && state.grid[y][x].type !== 'water') count++;
+        }
+      }
+      const p = document.createElement('span');
+      p.className = 'stat-pill';
+      p.textContent = `Built tiles: ${count}`;
+      progressPills.appendChild(p);
+    } else {
+      let done = 0;
+      lvl.targets.forEach((t) => {
+        if (getTileType(state.grid, t.x, t.y) === t.type) done++;
+      });
+      const p = document.createElement('span');
+      p.className = 'stat-pill' + (done === lvl.targets.length ? ' met' : '');
+      p.textContent = `Goals: ${done} / ${lvl.targets.length}`;
+      progressPills.appendChild(p);
+    }
+    const curType = getTileType(state.grid, state.builder.x, state.builder.y);
+    cursorReadout.textContent = `Builder: (${state.builder.x}, ${state.builder.y}) · ${curType}`;
+  }
+
+  function showFeedback(kind, message, buttonLabel = null, onClick = null) {
+    feedbackBox.className = `feedback show ${kind}`;
+    feedbackBody.innerHTML = '';
+    const msgEl = document.createElement('div');
+    msgEl.textContent = message;
+    feedbackBody.appendChild(msgEl);
+    if (buttonLabel && onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'feedback-action';
+      btn.textContent = buttonLabel;
+      btn.addEventListener('click', onClick);
+      feedbackBody.appendChild(btn);
+    }
+  }
+
+  function hideFeedback() {
+    feedbackBox.className = 'feedback';
+    feedbackBody.innerHTML = '';
+  }
+
+  function setRunning(flag, statusText = 'Ready') {
+    state.running = flag;
+    runBtn.textContent = flag ? '■ Stop' : '▶ Run';
+    runBtn.classList.toggle('stop', flag);
+    runStatus.textContent = statusText;
+    runStatus.classList.toggle('running', flag);
+  }
+
+  function resetWorldOnly() {
+    const lvl = LEVELS[state.levelIdx];
+    stopRun();
+    state.grid = createEmptyGrid();
+    for (const item of lvl.preset()) {
+      state.grid[item.y][item.x] = {
+        type: item.type,
+        baseWater: item.type === 'water',
+        pop: 1
+      };
+    }
+    state.builder.x = lvl.start.x;
+    state.builder.y = lvl.start.y;
+    state.builder.renderX = lvl.start.x;
+    state.builder.renderY = lvl.start.y;
+    state.builder.dir = lvl.start.dir;
+    state.builder.bumpX = 0;
+    state.builder.bumpY = 0;
+    state.builder.bubble = null;
+    state.activeLine = -1;
+    state.errorLine = -1;
+    state.particles = [];
+    runStatus.textContent = 'Ready';
+    runStatus.classList.remove('running');
+    updateVarsStrip({});
+    updateEditorHighlights();
+    updateProgressPills();
+    hideFeedback();
+  }
+
+  function loadLevel(idx, preserveCode = false) {
+    state.levelIdx = idx;
+    const lvl = LEVELS[idx];
+    levelTitle.textContent = lvl.title;
+    levelBadge.textContent = lvl.badge;
+    levelBadge.classList.toggle('free', Boolean(lvl.isFree));
+    levelGoal.textContent = lvl.goal;
+    levelConcept.innerHTML = lvl.concept;
+    exampleBox.innerHTML = lvl.exampleHtml;
+    hintBox.innerHTML = lvl.hintHtml;
+    exampleBox.classList.remove('open');
+    hintBox.classList.remove('open');
+    btnExample.classList.remove('active');
+    btnHint.classList.remove('active');
+    btnSample.style.display = lvl.isFree ? 'inline-flex' : 'none';
+    canvas.classList.toggle('clickable', Boolean(lvl.isFree));
+
+    if (!preserveCode) {
+      codeInput.value = lvl.starterCode;
+    }
+
+    tapGrid.innerHTML = '';
+    lvl.buttons.forEach((b) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cmd-btn kind-${b.kind}`;
+      btn.textContent = b.label;
+      btn.addEventListener('click', () => insertSnippet(b.insert));
+      tapGrid.appendChild(btn);
+    });
+
+    renderLevelNav();
+    resetWorldOnly();
+  }
+
+  function insertSnippet(snippet) {
+    const ta = codeInput;
+    const start = ta.selectionStart ?? ta.value.length;
+    const end = ta.selectionEnd ?? ta.value.length;
+    const before = ta.value.slice(0, start);
+    const after = ta.value.slice(end);
+    const needLeadNL = before.length > 0 && !before.endsWith('\n') && !before.endsWith('  ');
+    const needTrailNL = after.length > 0 && !after.startsWith('\n');
+    const text = (needLeadNL ? '\n' : '') + snippet + (needTrailNL ? '\n' : '');
+    ta.value = before + text + after;
+    const newPos = before.length + text.length;
+    ta.focus();
+    ta.setSelectionRange(newPos, newPos);
+    state.errorLine = -1;
+    updateEditorHighlights();
+  }
+
+  /* -------------------- Execution Engine -------------------- */
+  function stopRun() {
+    state.runToken++;
+    if (state.running) setRunning(false, 'Stopped');
+  }
+
+  function wait(ms, token) {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve(token === state.runToken), ms);
+    });
+  }
+
+  function spawnParticles(gx, gy, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 0.7 + Math.random() * 1.4;
+      state.particles.push({
+        x: gx + 0.5,
+        y: gy + 0.5,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd,
+        life: 1,
+        color,
+        r: 0.04 + Math.random() * 0.05
+      });
+    }
+  }
+
+  function spawnConfetti() {
+    const colors = ['#e06d3b', '#f2b84b', '#3fa276', '#4baed4', '#e86f8c', '#fffdf8'];
+    for (let i = 0; i < 48; i++) {
+      state.particles.push({
+        x: Math.random() * COLS,
+        y: Math.random() * 1.6,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: 1.4 + Math.random() * 2.2,
+        life: 1.5,
+        color: colors[i % colors.length],
+        r: 0.055 + Math.random() * 0.045,
+        confetti: true
+      });
+    }
+  }
+
+  async function runCode() {
+    if (state.running) {
+      stopRun();
+      return;
+    }
+
+    const src = codeInput.value;
+    if (!src.trim()) {
+      showFeedback('info', 'Type or tap a command first — for example house() — then press Run.');
+      return;
+    }
+
+    resetWorldOnly();
+    const token = ++state.runToken;
+
+    let ast;
+    try {
+      ast = parseCode(src);
+    } catch (err) {
+      state.errorLine = err.line || 1;
+      updateEditorHighlights();
+      Sound.error();
+      showFeedback('error', err.message);
+      setRunning(false, 'Fix error');
+      return;
+    }
+
+    let compiled;
+    try {
+      compiled = compileSteps(ast, {
+        grid: state.grid,
+        x: state.builder.x,
+        y: state.builder.y
+      });
+    } catch (err) {
+      state.errorLine = err.line || 1;
+      updateEditorHighlights();
+      Sound.error();
+      showFeedback('error', err.message);
+      setRunning(false, 'Fix error');
+      return;
+    }
+
+    const { steps, meta } = compiled;
+    if (steps.length === 0) {
+      showFeedback('info', 'Your code ran, but there were no actions to perform. Try adding house() or road()!');
+      return;
+    }
+
+    setRunning(true, `Running 0/${steps.length}`);
+    const baseDelay = state.speed === 2 ? 175 : 390;
+    let sameSpotTip = null;
+    let edgeWarning = null;
+
+    for (let i = 0; i < steps.length; i++) {
+      if (token !== state.runToken) return;
+      const step = steps[i];
+      state.activeLine = step.line;
+      state.errorLine = -1;
+      updateEditorHighlights();
+      updateVarsStrip(step.varsSnapshot);
+      scrollLineIntoView(step.line);
+
+      if (step.type === 'var') {
+        runStatus.textContent = `Set ${step.name} = ${step.value}`;
+        if (!(await wait(baseDelay * 0.65, token))) return;
+      } else if (step.type === 'loop') {
+        runStatus.textContent = `Loop ${step.iter} of ${step.total}`;
+        if (!(await wait(baseDelay * 0.45, token))) return;
+      } else if (step.type === 'if') {
+        state.builder.bubble = { text: step.label, ok: step.result, alpha: 1 };
+        runStatus.textContent = `Check: ${step.label}`;
+        if (!(await wait(baseDelay * 0.9, token))) return;
+        state.builder.bubble = null;
+      } else if (step.type === 'move') {
+        state.builder.dir = step.dir;
+        state.builder.x = step.toX;
+        state.builder.y = step.toY;
+        Sound.move();
+        updateProgressPills();
+        runStatus.textContent = `Step ${i + 1}/${steps.length}`;
+        if (!(await wait(baseDelay * 0.78, token))) return;
+      } else if (step.type === 'bump') {
+        const [dx, dy] = DIRECTIONS[step.dir];
+        state.builder.dir = step.dir;
+        state.builder.bumpX = dx * 0.18;
+        state.builder.bumpY = dy * 0.18;
+        edgeWarning = `Line ${step.line}: Reached the edge of the city, so the builder stayed put.`;
+        Sound.bump();
+        if (!(await wait(baseDelay * 0.7, token))) return;
+      } else if (step.type === 'build') {
+        applyBuildToGrid(state.grid, step.x, step.y, step.cmd);
+        state.grid[step.y][step.x].pop = 0.2;
+        if (step.sameSpotWarning) {
+          sameSpotTip = `Tip: On Line ${step.line} you built on the same spot twice. Add move("right") to build in a row!`;
+        }
+        const pColor =
+          step.placed === 'water' || step.placed === 'bridge' ? '#9be0f7' :
+          step.placed === 'tree' ? '#7cd470' :
+          step.placed === 'road' ? '#d9d3c7' : '#ffd873';
+        spawnParticles(step.x, step.y, pColor, 8);
+        Sound.build(step.placed);
+        updateProgressPills();
+        runStatus.textContent = `Step ${i + 1}/${steps.length}`;
+        if (!(await wait(baseDelay, token))) return;
+      }
+    }
+
+    if (token !== state.runToken) return;
+    state.activeLine = -1;
+    updateEditorHighlights();
+    setRunning(false, 'Done');
+
+    const lvl = LEVELS[state.levelIdx];
+    if (lvl.isFree) {
+      if (edgeWarning) showFeedback('info', edgeWarning);
+      else if (sameSpotTip) showFeedback('info', sameSpotTip);
+      else showFeedback('success', 'Built! Keep editing, or tap any tile on the board to move the builder there.');
+      return;
+    }
+
+    const res = lvl.checkWin(state, meta);
+    if (res.won) {
+      state.completed[state.levelIdx] = true;
+      saveProgress();
+      renderLevelNav();
+      Sound.win();
+      spawnConfetti();
+      const nextIdx = state.levelIdx + 1;
+      const nextLabel = nextIdx < LEVELS.length - 1 ? `Next: Level ${nextIdx + 1} →` : 'Open Free Build ★';
+      showFeedback('success', lvl.successMsg, nextLabel, () => loadLevel(nextIdx));
+    } else if (res.nudge) {
+      showFeedback('info', res.nudge);
+    } else if (sameSpotTip) {
+      showFeedback('info', sameSpotTip);
+    } else if (edgeWarning) {
+      showFeedback('info', edgeWarning);
+    } else {
+      showFeedback('info', 'Good run! Check the glowing outlines and try adjusting your code, or tap Show Hint.');
+    }
+  }
+
+  function scrollLineIntoView(line) {
+    const lineH = 14 * 1.65;
+    const top = (line - 1) * lineH;
+    const bottom = top + lineH;
+    if (top < codeInput.scrollTop) codeInput.scrollTop = Math.max(0, top - 16);
+    else if (bottom > codeInput.scrollTop + codeInput.clientHeight - 12) {
+      codeInput.scrollTop = bottom - codeInput.clientHeight + 24;
+    }
+    updateEditorHighlights();
+  }
+
+  /* -------------------- Canvas Renderer (Sunlit Toy Diorama) -------------------- */
+  let viewW = 700;
+  let viewH = 500;
+  let tileSize = 100;
+  let animTime = 0;
+  let lastFrame = performance.now();
+
+  function resizeCanvas() {
+    const frame = canvas.parentElement;
+    const rect = frame.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = Math.max(280, Math.round(rect.width));
+    viewH = Math.max(200, Math.round(rect.height));
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tileSize = viewW / COLS;
+  }
+
+  function hash2(x, y) {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return s - Math.floor(s);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function isRoadLike(x, y) {
+    const t = getTileType(state.grid, x, y);
+    return t === 'road' || t === 'bridge';
+  }
+
+  function drawGrassTile(x, y, px, py, s) {
+    const alt = (x + y) % 2 === 0;
+    ctx.fillStyle = alt ? '#92c97e' : '#89c175';
+    ctx.fillRect(px, py, s + 0.6, s + 0.6);
+
+    // Subtle tiny grass tufts / flowers
+    const h = hash2(x, y);
+    if (state.grid[y][x].type === 'grass') {
+      ctx.fillStyle = alt ? '#7db569' : '#76ae63';
+      ctx.beginPath();
+      ctx.arc(px + s * (0.2 + h * 0.25), py + s * (0.72 - h * 0.2), s * 0.025, 0, Math.PI * 2);
+      ctx.arc(px + s * (0.24 + h * 0.25), py + s * (0.75 - h * 0.2), s * 0.02, 0, Math.PI * 2);
+      ctx.fill();
+      if (h > 0.72) {
+        ctx.fillStyle = h > 0.86 ? '#fff6b8' : '#fbd4dc';
+        ctx.beginPath();
+        ctx.arc(px + s * 0.76, py + s * 0.26, s * 0.032, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawWaterTile(x, y, px, py, s, t) {
+    ctx.fillStyle = '#48add1';
+    ctx.fillRect(px, py, s + 0.6, s + 0.6);
+
+    // Shoreline rim where neighbor isn't water/bridge
+    const isWater = (nx, ny) => {
+      const nt = getTileType(state.grid, nx, ny);
+      return nt === 'water' || nt === 'bridge';
+    };
+    const rim = s * 0.07;
+    ctx.fillStyle = '#7ed0e8';
+    if (!isWater(x, y - 1)) ctx.fillRect(px, py, s + 0.5, rim);
+    if (!isWater(x, y + 1)) ctx.fillRect(px, py + s - rim, s + 0.5, rim);
+    if (!isWater(x - 1, y)) ctx.fillRect(px, py, rim, s + 0.5);
+    if (!isWater(x + 1, y)) ctx.fillRect(px + s - rim, py, rim, s + 0.5);
+
+    // Soft animated ripples
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.lineWidth = Math.max(1.5, s * 0.024);
+    ctx.lineCap = 'round';
+    const shift = Math.sin(t * 2 + x * 1.1 + y * 0.8) * s * 0.05;
+    ctx.beginPath();
+    ctx.moveTo(px + s * 0.2 + shift, py + s * 0.34);
+    ctx.lineTo(px + s * 0.48 + shift, py + s * 0.34);
+    ctx.moveTo(px + s * 0.45 - shift, py + s * 0.68);
+    ctx.lineTo(px + s * 0.78 - shift, py + s * 0.68);
+    ctx.stroke();
+  }
+
+  function drawRoadTile(x, y, px, py, s) {
+    const cx = px + s / 2;
+    const cy = py + s / 2;
+    const n = isRoadLike(x, y - 1);
+    const so = isRoadLike(x, y + 1);
+    const e = isRoadLike(x + 1, y);
+    const w = isRoadLike(x - 1, y);
+
+    const rw = s * 0.56;
+    const sw = s * 0.72;
+
+    // Sidewalk
+    ctx.fillStyle = '#e5dccb';
+    roundRect(cx - sw / 2, cy - sw / 2, sw, sw, s * 0.14);
+    ctx.fill();
+    if (n) ctx.fillRect(cx - sw / 2, py, sw, s / 2 + 1);
+    if (so) ctx.fillRect(cx - sw / 2, cy - 1, sw, s / 2 + 1);
+    if (w) ctx.fillRect(px, cy - sw / 2, s / 2 + 1, sw);
+    if (e) ctx.fillRect(cx - 1, cy - sw / 2, s / 2 + 1, sw);
+
+    // Asphalt
+    ctx.fillStyle = '#4c5763';
+    roundRect(cx - rw / 2, cy - rw / 2, rw, rw, s * 0.1);
+    ctx.fill();
+    if (n) ctx.fillRect(cx - rw / 2, py, rw, s / 2 + 1);
+    if (so) ctx.fillRect(cx - rw / 2, cy - 1, rw, s / 2 + 1);
+    if (w) ctx.fillRect(px, cy - rw / 2, s / 2 + 1, rw);
+    if (e) ctx.fillRect(cx - 1, cy - rw / 2, s / 2 + 1, rw);
+
+    // Dashed lane line
+    ctx.strokeStyle = '#f6d272';
+    ctx.lineWidth = Math.max(1.5, s * 0.032);
+    ctx.lineCap = 'round';
+    ctx.setLineDash([s * 0.09, s * 0.09]);
+    ctx.beginPath();
+    if (n || so) {
+      ctx.moveTo(cx, n ? py : cy - s * 0.16);
+      ctx.lineTo(cx, so ? py + s : cy + s * 0.16);
+    }
+    if (e || w || (!n && !so)) {
+      ctx.moveTo(w ? px : cx - s * 0.18, cy);
+      ctx.lineTo(e ? px + s : cx + s * 0.18, cy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawBridgeTile(x, y, px, py, s, t) {
+    drawWaterTile(x, y, px, py, s, t);
+    const vertical = isRoadLike(x, y - 1) && isRoadLike(x, y + 1) && !isRoadLike(x - 1, y) && !isRoadLike(x + 1, y);
+
+    ctx.save();
+    ctx.translate(px + s / 2, py + s / 2);
+    if (vertical) ctx.rotate(Math.PI / 2);
+
+    const bw = s * 0.58;
+    // Shadow over water
+    ctx.fillStyle = 'rgba(20, 62, 82, 0.28)';
+    ctx.fillRect(-s / 2, -bw / 2 + s * 0.08, s, bw);
+
+    // Wooden deck
+    ctx.fillStyle = '#c58b51';
+    ctx.fillRect(-s / 2, -bw / 2, s, bw);
+
+    // Planks
+    ctx.strokeStyle = '#996432';
+    ctx.lineWidth = Math.max(1.2, s * 0.02);
+    for (let i = -3; i <= 3; i++) {
+      const lx = (i / 7) * s;
+      ctx.beginPath();
+      ctx.moveTo(lx, -bw / 2);
+      ctx.lineTo(lx, bw / 2);
+      ctx.stroke();
+    }
+
+    // Railings
+    ctx.fillStyle = '#7d4f24';
+    ctx.fillRect(-s / 2, -bw / 2 - s * 0.04, s, s * 0.075);
+    ctx.fillRect(-s / 2, bw / 2 - s * 0.035, s, s * 0.075);
+
+    ctx.restore();
+  }
+
+  function drawHouse(x, y, px, py, s, scale = 1) {
+    const roofPalettes = [
+      ['#e06743', '#c85231', '#f08666'],
+      ['#e8a838', '#cf9127', '#f5c261'],
+      ['#4b98b8', '#397c99', '#73b7d2'],
+      ['#cf5f6d', '#b34b58', '#e68491']
+    ];
+    const pal = roofPalettes[(x * 3 + y * 5) % roofPalettes.length];
+
+    ctx.save();
+    ctx.translate(px + s / 2, py + s / 2);
+    ctx.scale(scale, scale);
+
+    // Soft cast shadow
+    ctx.fillStyle = 'rgba(40, 56, 30, 0.22)';
+    roundRect(-s * 0.28, -s * 0.22, s * 0.64, s * 0.60, s * 0.09);
+    ctx.fill();
+
+    // Base walls
+    ctx.fillStyle = '#f8f2e4';
+    roundRect(-s * 0.31, -s * 0.29, s * 0.62, s * 0.58, s * 0.07);
+    ctx.fill();
+
+    // Pitched roof halves
+    const rx = -s * 0.35;
+    const ry = -s * 0.33;
+    const rw = s * 0.70;
+    const rh = s * 0.64;
+
+    ctx.fillStyle = pal[1];
+    roundRect(rx, ry, rw, rh, s * 0.09);
+    ctx.fill();
+
+    ctx.fillStyle = pal[0];
+    roundRect(rx, ry, rw, rh * 0.54, s * 0.08);
+    ctx.fill();
+
+    // Highlight strip on ridge
+    ctx.strokeStyle = pal[2];
+    ctx.lineWidth = Math.max(2, s * 0.036);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(rx + s * 0.08, ry + rh * 0.5);
+    ctx.lineTo(rx + rw - s * 0.08, ry + rh * 0.5);
+    ctx.stroke();
+
+    // Chimney
+    ctx.fillStyle = '#7b6b5d';
+    roundRect(s * 0.12, -s * 0.26, s * 0.12, s * 0.12, s * 0.025);
+    ctx.fill();
+
+    // Tiny warm dormer window
+    ctx.fillStyle = '#ffe9a8';
+    roundRect(-s * 0.16, s * 0.06, s * 0.16, s * 0.12, s * 0.03);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTree(x, y, px, py, s, t, scale = 1) {
+    const sway = Math.sin(t * 1.9 + x * 1.3 + y * 2.1) * s * 0.018;
+    ctx.save();
+    ctx.translate(px + s / 2, py + s / 2);
+    ctx.scale(scale, scale);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(34, 58, 28, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(s * 0.06, s * 0.09, s * 0.27, s * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer scalloped foliage
+    ctx.fillStyle = '#3c8c4a';
+    const blobs = [
+      [-0.14, -0.05, 0.18],
+      [0.14, -0.06, 0.17],
+      [0, 0.11, 0.19],
+      [0, -0.14, 0.17]
+    ];
+    for (const [bx, by, br] of blobs) {
+      ctx.beginPath();
+      ctx.arc(bx * s + sway, by * s, br * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Mid foliage
+    ctx.fillStyle = '#58ad57';
+    ctx.beginPath();
+    ctx.arc(-s * 0.03 + sway * 1.2, -s * 0.03, s * 0.20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sunlit crown dot
+    ctx.fillStyle = '#8ad475';
+    ctx.beginPath();
+    ctx.arc(-s * 0.08 + sway * 1.3, -s * 0.09, s * 0.085, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawShop(x, y, px, py, s, scale = 1) {
+    ctx.save();
+    ctx.translate(px + s / 2, py + s / 2);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = 'rgba(40, 56, 30, 0.22)';
+    roundRect(-s * 0.3, -s * 0.24, s * 0.68, s * 0.62, s * 0.08);
+    ctx.fill();
+
+    // Flat cream roof
+    ctx.fillStyle = '#efe7d6';
+    roundRect(-s * 0.34, -s * 0.31, s * 0.68, s * 0.56, s * 0.07);
+    ctx.fill();
+
+    ctx.fillStyle = '#dfd3bd';
+    roundRect(-s * 0.26, -s * 0.23, s * 0.52, s * 0.36, s * 0.04);
+    ctx.fill();
+
+    // Striped awning along bottom front
+    const stripes = 5;
+    const sw = (s * 0.68) / stripes;
+    for (let i = 0; i < stripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#e05843' : '#fffdf8';
+      ctx.fillRect(-s * 0.34 + i * sw, s * 0.14, sw + 0.5, s * 0.19);
+    }
+
+    // Little sign dot
+    ctx.fillStyle = '#f2b84b';
+    ctx.beginPath();
+    ctx.arc(-s * 0.1, -s * 0.05, s * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawPark(x, y, px, py, s, t, scale = 1) {
+    ctx.save();
+    ctx.translate(px + s / 2, py + s / 2);
+    ctx.scale(scale, scale);
+
+    // Stone plaza
+    ctx.fillStyle = '#ebe2d0';
+    roundRect(-s * 0.36, -s * 0.36, s * 0.72, s * 0.72, s * 0.14);
+    ctx.fill();
+
+    // Corner bushes
+    ctx.fillStyle = '#56ad57';
+    const corners = [[-0.23, -0.23], [0.23, -0.23], [-0.23, 0.23], [0.23, 0.23]];
+    for (const [cx, cy] of corners) {
+      ctx.beginPath();
+      ctx.arc(cx * s, cy * s, s * 0.085, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Tiny pink & yellow flowers
+    ctx.fillStyle = '#f2b84b';
+    ctx.beginPath(); ctx.arc(-s * 0.22, -s * 0.24, s * 0.028, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ef7e98';
+    ctx.beginPath(); ctx.arc(s * 0.24, s * 0.22, s * 0.028, 0, Math.PI * 2); ctx.fill();
+
+    // Fountain ring
+    ctx.fillStyle = '#c8bca6';
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#52b4db';
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.15, 0, Math.PI * 2); ctx.fill();
+
+    // Animated water ripple
+    const rr = ((t * 0.8) % 1) * s * 0.12;
+    ctx.strokeStyle = `rgba(255,255,255,${1 - rr / (s * 0.12)})`;
+    ctx.lineWidth = Math.max(1.2, s * 0.02);
+    ctx.beginPath();
+    ctx.arc(0, 0, rr + s * 0.02, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawBlueprintTarget(tObj, px, py, s, time) {
+    const cur = getTileType(state.grid, tObj.x, tObj.y);
+    if (cur === tObj.type) return;
+
+    const pulse = 0.55 + Math.sin(time * 3.5 + tObj.x) * 0.25;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 251, 232, ${pulse + 0.15})`;
+    ctx.lineWidth = Math.max(2, s * 0.036);
+    ctx.setLineDash([s * 0.08, s * 0.06]);
+    roundRect(px + s * 0.1, py + s * 0.1, s * 0.8, s * 0.8, s * 0.15);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Small crisp glyph label inside (compact label on narrow mobile tiles)
+    const compact = s < 64;
+    const labelMap = compact
+      ? { house: 'house', road: 'road', tree: 'tree', bridge: 'road' }
+      : { house: 'house()', road: 'road()', tree: 'tree()', bridge: 'road()' };
+    const text = labelMap[tObj.type] || tObj.type;
+    const fontSize = Math.max(8, Math.min(13, Math.round(s * (compact ? 0.19 : 0.13))));
+    ctx.font = `800 ${fontSize}px ${getComputedStyle(document.body).fontFamily}`;
+    const textW = ctx.measureText(text).width;
+    const badgeW = Math.min(s * 0.92, Math.max(s * 0.54, textW + 10));
+    const badgeH = Math.max(15, s * 0.24);
+    ctx.fillStyle = 'rgba(46, 41, 32, 0.78)';
+    roundRect(px + (s - badgeW) / 2, py + s - badgeH - s * 0.06, badgeW, badgeH, s * 0.08);
+    ctx.fill();
+    ctx.fillStyle = '#fffdf8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, px + s / 2, py + s - badgeH / 2 - s * 0.055);
+    ctx.restore();
+  }
+
+  function drawBuilder(s, time) {
+    const b = state.builder;
+    const cx = (b.renderX + 0.5 + b.bumpX) * s;
+    const cy = (b.renderY + 0.5 + b.bumpY) * s;
+    const bob = Math.sin(time * 4) * s * 0.022;
+
+    ctx.save();
+    // Pulsing selection halo around tile
+    ctx.strokeStyle = 'rgba(255, 253, 248, 0.82)';
+    ctx.lineWidth = Math.max(2, s * 0.032);
+    roundRect(b.renderX * s + s * 0.05, b.renderY * s + s * 0.05, s * 0.9, s * 0.9, s * 0.16);
+    ctx.stroke();
+
+    // Small friendly badge riding in the top-left corner so buildings stay clearly visible!
+    const bx = cx - s * 0.30;
+    const by = cy - s * 0.28 + bob;
+    const r = s * 0.15;
+
+    ctx.fillStyle = 'rgba(40, 32, 20, 0.28)';
+    ctx.beginPath();
+    ctx.arc(bx + s * 0.015, by + s * 0.03, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Direction triangle pointer
+    const angles = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
+    const ang = angles[b.dir] ?? 0;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath();
+    ctx.moveTo(r * 1.48, 0);
+    ctx.lineTo(r * 0.72, -r * 0.58);
+    ctx.lineTo(r * 0.72, r * 0.58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Main coral circle body
+    ctx.fillStyle = '#e06d3b';
+    ctx.strokeStyle = '#fffdf8';
+    ctx.lineWidth = Math.max(2, s * 0.032);
+    ctx.beginPath();
+    ctx.arc(bx, by, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute dot eyes
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath();
+    ctx.arc(bx - r * 0.32, by - r * 0.08, r * 0.16, 0, Math.PI * 2);
+    ctx.arc(bx + r * 0.32, by - r * 0.08, r * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thought bubble for if checks
+    if (b.bubble) {
+      ctx.font = `800 ${Math.max(10, Math.round(s * 0.135))}px ui-monospace, Menlo, monospace`;
+      const tw = ctx.measureText(b.bubble.text).width + 18;
+      const th = Math.max(22, s * 0.25);
+      const tx = Math.min(Math.max(cx - tw / 2, 6), viewW - tw - 6);
+      const ty = Math.max(cy - s * 0.72, 6);
+      ctx.fillStyle = b.bubble.ok ? '#1f6e52' : '#9c3c2d';
+      roundRect(tx, ty, tw, th, 9);
+      ctx.fill();
+      ctx.strokeStyle = '#fffdf8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fffdf8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.bubble.text, tx + tw / 2, ty + th / 2 + 0.5);
+    }
+
+    ctx.restore();
+  }
+
+  function render(now) {
+    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    animTime += dt;
+
+    // Smooth builder interpolation
+    const ease = Math.min(1, dt * 13);
+    state.builder.renderX += (state.builder.x - state.builder.renderX) * ease;
+    state.builder.renderY += (state.builder.y - state.builder.renderY) * ease;
+    state.builder.bumpX *= Math.pow(0.01, dt);
+    state.builder.bumpY *= Math.pow(0.01, dt);
+
+    const s = tileSize;
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    // 1. Base ground + water
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const cell = state.grid[y][x];
+        const px = x * s;
+        const py = y * s;
+        if (cell.type === 'water') drawWaterTile(x, y, px, py, s, animTime);
+        else if (cell.type === 'bridge') drawBridgeTile(x, y, px, py, s, animTime);
+        else {
+          drawGrassTile(x, y, px, py, s);
+          if (cell.type === 'road') drawRoadTile(x, y, px, py, s);
+        }
+      }
+    }
+
+    // 2. Soft subtle grid lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 1;
+    for (let x = 1; x < COLS; x++) {
+      ctx.beginPath(); ctx.moveTo(x * s, 0); ctx.lineTo(x * s, viewH); ctx.stroke();
+    }
+    for (let y = 1; y < ROWS; y++) {
+      ctx.beginPath(); ctx.moveTo(0, y * s); ctx.lineTo(viewW, y * s); ctx.stroke();
+    }
+
+    // 3. Hover highlight in Free Build
+    if (LEVELS[state.levelIdx].isFree && state.hoverCell) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillRect(state.hoverCell.x * s, state.hoverCell.y * s, s, s);
+    }
+
+    // 4. Blueprint targets
+    const lvl = LEVELS[state.levelIdx];
+    for (const tObj of lvl.targets) {
+      drawBlueprintTarget(tObj, tObj.x * s, tObj.y * s, s, animTime);
+    }
+
+    // 5. Buildings & props with spring pop animation
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const cell = state.grid[y][x];
+        if (cell.pop < 1) cell.pop = Math.min(1, cell.pop + dt * 5.2);
+        const bounce = cell.pop < 1
+          ? 0.25 + 0.75 * (1 - Math.pow(1 - cell.pop, 3) + Math.sin(cell.pop * Math.PI) * 0.18)
+          : 1;
+        const px = x * s;
+        const py = y * s;
+        if (cell.type === 'house') drawHouse(x, y, px, py, s, bounce);
+        else if (cell.type === 'tree') drawTree(x, y, px, py, s, animTime, bounce);
+        else if (cell.type === 'shop') drawShop(x, y, px, py, s, bounce);
+        else if (cell.type === 'park') drawPark(x, y, px, py, s, animTime, bounce);
+      }
+    }
+
+    // 6. Particles & confetti
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt * (p.confetti ? 0.65 : 2.1);
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.confetti) p.vy += 0.9 * dt;
+      ctx.globalAlpha = Math.min(1, p.life);
+      ctx.fillStyle = p.color;
+      if (p.confetti) {
+        ctx.fillRect(p.x * s, p.y * s, p.r * s * 1.6, p.r * s * 0.9);
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x * s, p.y * s, p.r * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 7. Builder cursor
+    drawBuilder(s, animTime);
+
+    requestAnimationFrame(render);
+  }
+
+  /* -------------------- Event Listeners -------------------- */
+  runBtn.addEventListener('click', runCode);
+  resetBtn.addEventListener('click', () => {
+    resetWorldOnly();
+    Sound.move();
+  });
+  clearBtn.addEventListener('click', () => {
+    stopRun();
+    codeInput.value = '';
+    state.errorLine = -1;
+    state.activeLine = -1;
+    updateEditorHighlights();
+    codeInput.focus();
+  });
+  speedBtn.addEventListener('click', () => {
+    state.speed = state.speed === 1 ? 2 : 1;
+    speedBtn.textContent = `${state.speed}×`;
+  });
+  soundBtn.addEventListener('click', () => {
+    const muted = Sound.toggle();
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+    soundBtn.classList.toggle('muted', muted);
+  });
+
+  btnExample.addEventListener('click', () => {
+    const open = exampleBox.classList.toggle('open');
+    btnExample.classList.toggle('active', open);
+  });
+  btnHint.addEventListener('click', () => {
+    const open = hintBox.classList.toggle('open');
+    btnHint.classList.toggle('active', open);
+  });
+  btnSample.addEventListener('click', () => {
+    const lvl = LEVELS[state.levelIdx];
+    if (lvl.sampleCode) {
+      stopRun();
+      codeInput.value = lvl.sampleCode;
+      state.errorLine = -1;
+      updateEditorHighlights();
+      runCode();
+    }
+  });
+
+  codeInput.addEventListener('input', () => {
+    state.errorLine = -1;
+    updateEditorHighlights();
+  });
+  codeInput.addEventListener('scroll', () => {
+    gutter.scrollTop = codeInput.scrollTop;
+    hlLayer.style.transform = `translateY(${-codeInput.scrollTop}px)`;
+  });
+  codeInput.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      runCode();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = codeInput.selectionStart;
+      const end = codeInput.selectionEnd;
+      codeInput.value = codeInput.value.slice(0, s) + '  ' + codeInput.value.slice(end);
+      codeInput.setSelectionRange(s + 2, s + 2);
+      updateEditorHighlights();
+    }
+  });
+
+  function canvasToCell(evt) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor(((evt.clientX - rect.left) / rect.width) * COLS);
+    const y = Math.floor(((evt.clientY - rect.top) / rect.height) * ROWS);
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return null;
+    return { x, y };
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    state.hoverCell = canvasToCell(e);
+  });
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverCell = null;
+  });
+  canvas.addEventListener('click', (e) => {
+    if (!LEVELS[state.levelIdx].isFree || state.running) return;
+    const cell = canvasToCell(e);
+    if (cell) {
+      state.builder.x = cell.x;
+      state.builder.y = cell.y;
+      Sound.move();
+      updateProgressPills();
+    }
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  /* -------------------- Boot -------------------- */
+  resizeCanvas();
+  loadLevel(0);
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
